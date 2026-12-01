@@ -406,6 +406,9 @@ p .countdown { font-size: 0.85rem; margin-left: 6px; color: var(--blue-deep); }
 /* ---------- itineraries ---------- */
 .itin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 .itin-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; text-decoration: none; color: var(--ink); }
+.itin-card { overflow: hidden; }
+.itin-photo { height: 150px; margin: -16px -18px 14px; width: calc(100% + 36px); border-radius: var(--r) var(--r) 0 0; }
+@media print { .place-photo { display: none; } }
 .itin-card:hover { border-color: var(--blue-deep); }
 .itin-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .itin-card h3 { margin-bottom: 4px; }

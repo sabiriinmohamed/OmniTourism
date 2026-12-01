@@ -258,6 +258,7 @@ class ItinerarySerializer(serializers.ModelSerializer):
     items = ItineraryItemSerializer(many=True, read_only=True)
     package_title = serializers.CharField(source="package.title", read_only=True)
     destination_name = serializers.CharField(source="package.destination.name", read_only=True)
+    image_url = serializers.SerializerMethodField()
     booking_reference = serializers.CharField(source="booking.reference", read_only=True, default=None)
     start_date = serializers.SerializerMethodField()
     is_template = serializers.SerializerMethodField()
@@ -266,7 +267,7 @@ class ItinerarySerializer(serializers.ModelSerializer):
     class Meta:
         model = Itinerary
         fields = [
-            "id", "package", "package_title", "destination_name", "booking", "booking_reference", "title", "status",
+            "id", "package", "package_title", "destination_name", "image_url", "booking", "booking_reference", "title", "status",
             "confirmation_code", "confirmed_at", "start_date", "is_template", "item_count", "items", "created_at", "updated_at",
         ]
         read_only_fields = ["booking", "confirmation_code", "confirmed_at"]
@@ -276,6 +277,9 @@ class ItinerarySerializer(serializers.ModelSerializer):
 
     def get_is_template(self, obj) -> bool:
         return obj.booking_id is None
+
+    def get_image_url(self, obj) -> str:
+        return obj.package.image_url or obj.package.destination.image_url
 
     def get_item_count(self, obj) -> int:
         return obj.items.count()

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, date, dateTime } from "../api.js";
-import { Badge, Button, Confirm, Empty, ErrorBox, Field, Icon, Link, Loading, Modal, PageHeader, Pagination, SearchBar, Tabs, can, go, useAuth, useForm, useLoad, usePaged, useToast } from "../ui.jsx";
+import { Badge, Button, Confirm, Empty, ErrorBox, Field, Icon, Link, Loading, Modal, PageHeader, Pagination, PlacePhoto, SearchBar, Tabs, can, go, useAuth, useForm, useLoad, usePaged, useToast } from "../ui.jsx";
 
 export default function Itineraries() {
   const { user } = useAuth();
@@ -30,6 +30,7 @@ export default function Itineraries() {
         <div className="itin-grid">
           {list.data.results.map((it) => (
             <Link key={it.id} to={`/itineraries/${it.id}`} className="itin-card">
+              <PlacePhoto src={it.image_url} alt={`${it.package_title}, ${it.destination_name}`} className="itin-photo" />
               <div className="itin-head">
                 <Badge value={it.status} />
                 {it.confirmation_code && <span className="code">{it.confirmation_code}</span>}
@@ -117,6 +118,8 @@ export function ItineraryDetail({ id }) {
             : <Button variant="ghost" onClick={() => setStatus("published")}>Publish</Button>)}
           <Button variant="ghost" onClick={() => window.print()}>Print</Button>
         </>} />
+
+      <PlacePhoto src={d.image_url} alt={`${d.package_title}, ${d.destination_name}`} className="detail-hero" />
 
       {d.confirmation_code && (
         <div className={`confirm-strip ${d.status === "cancelled" ? "cancelled" : ""}`}>
