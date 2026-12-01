@@ -289,6 +289,7 @@ class ItinerarySerializer(serializers.ModelSerializer):
 class PackageSerializer(serializers.ModelSerializer):
     destination_name = serializers.CharField(source="destination.name", read_only=True)
     destination_country = serializers.CharField(source="destination.country", read_only=True)
+    destination_image_url = serializers.CharField(source="destination.image_url", read_only=True)
     cancellation_policy_name = serializers.CharField(source="cancellation_policy.name", read_only=True)
     cancellation_policy_tiers = serializers.JSONField(source="cancellation_policy.tiers", read_only=True)
     upcoming_departures = serializers.SerializerMethodField()
@@ -299,7 +300,7 @@ class PackageSerializer(serializers.ModelSerializer):
         model = Package
         fields = [
             "id", "code", "title", "summary", "inclusions", "destination", "destination_name", "destination_country",
-            "duration_days", "base_price", "category", "image_url", "cancellation_policy", "cancellation_policy_name",
+            "duration_days", "base_price", "category", "image_url", "destination_image_url", "cancellation_policy", "cancellation_policy_name",
             "cancellation_policy_tiers", "status", "upcoming_departures", "next_departure", "total_available",
             "created_at", "updated_at",
         ]

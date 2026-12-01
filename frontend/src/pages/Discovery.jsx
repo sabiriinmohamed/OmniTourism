@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, date, money } from "../api.js";
-import { Badge, Empty, ErrorBox, Link, Loading, PageHeader, Pagination, SearchBar, Stepper, can, useAuth, useLoad, usePaged } from "../ui.jsx";
+import { Badge, Empty, ErrorBox, Link, Loading, PageHeader, Pagination, PlacePhoto, SearchBar, Stepper, can, useAuth, useLoad, usePaged } from "../ui.jsx";
 
 const CATEGORIES = ["Safari", "Beach", "Culture", "Adventure", "City"];
 
@@ -63,6 +63,7 @@ export default function Discovery() {
             {dests.data?.map((d) => (
               <button key={d.id} className={`dest-tile ${dest?.id === d.id ? "selected" : ""}`} aria-pressed={dest?.id === d.id}
                 onClick={() => setDest(dest?.id === d.id ? null : d)}>
+                <PlacePhoto src={d.image_url} alt={`${d.name}, ${d.country}`} className="dest-photo" />
                 <strong>{d.name}</strong>
                 <span>{d.country}</span>
                 <span className="dest-meta">
@@ -87,6 +88,7 @@ export default function Discovery() {
           <div className="pkg-grid">
             {pkgs.data.results.map((p) => (
               <Link key={p.id} to={`/packages/${p.id}`} className="pkg-card">
+                <PlacePhoto src={p.image_url || p.destination_image_url} alt={`${p.title}, ${p.destination_name}`} className="pkg-photo" />
                 <div className="pkg-top">
                   <span className="pkg-cat">{p.category || "Tour"}</span>
                   <span className="pkg-code">{p.code}</span>

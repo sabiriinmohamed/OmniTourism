@@ -271,6 +271,15 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; accent
 .pkg-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; }
 .pkg-card:hover { border-color: var(--blue-deep); box-shadow: 0 0 0 1px var(--blue-deep); }
 .pkg-top { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 10px; }
+/* place photos */
+.place-photo { display: block; width: 100%; object-fit: cover; background: var(--muted-wash); }
+.place-photo-empty { background: linear-gradient(135deg, var(--black) 0%, #00253b 55%, var(--blue-deep) 100%); }
+.dest-photo { height: 96px; margin: -14px -16px 10px; width: calc(100% + 32px); border-radius: var(--r) var(--r) 0 0; }
+.pkg-photo { height: 170px; margin: -18px -20px 14px; width: calc(100% + 40px); border-radius: var(--r) var(--r) 0 0; }
+.pkg-card { overflow: hidden; }
+.detail-hero { height: 300px; border-radius: var(--r); margin-bottom: 18px; }
+@media (max-width: 640px) { .detail-hero { height: 190px; } .pkg-photo { height: 150px; } }
+
 .pkg-cat { font-family: var(--head); font-weight: 600; color: var(--blue-deep); }
 .pkg-code { color: var(--ink-2); }
 .pkg-card h3 { font-size: 1.1rem; margin-bottom: 4px; }

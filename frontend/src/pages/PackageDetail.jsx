@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, date, money } from "../api.js";
-import { Badge, Button, Empty, ErrorBox, Field, Icon, Loading, PageHeader, SeatMeter, Stepper, can, go, useAuth, useLoad, useToast } from "../ui.jsx";
+import { Badge, Button, Empty, ErrorBox, Field, Icon, Loading, PageHeader, PlacePhoto, SeatMeter, Stepper, can, go, useAuth, useLoad, useToast } from "../ui.jsx";
 
 export default function PackageDetail({ id }) {
   const { user } = useAuth();
@@ -56,6 +56,8 @@ export default function PackageDetail({ id }) {
       <PageHeader back="/" title={p.title} subtitle={`${p.destination_name}, ${p.destination_country} · ${p.duration_days} days · ${p.code}`}
         actions={<Badge value={p.status} />} />
       {can(user, "traveler") && <Stepper current={dep ? 2 : 1} />}
+
+      <PlacePhoto src={p.image_url || p.destination_image_url} alt={`${p.title}, ${p.destination_name}, ${p.destination_country}`} className="detail-hero" />
 
       <div className="detail-grid">
         <div className="stack">

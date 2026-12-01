@@ -410,3 +410,12 @@ export function Stat({ label, value, note, tone }) {
     </div>
   );
 }
+
+/** Photo of a destination or package. Falls back to a branded gradient when
+ *  there is no image_url or the image fails to load (e.g. offline). */
+export function PlacePhoto({ src, alt = "", className = "" }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <div className={`place-photo place-photo-empty ${className}`} aria-hidden="true" />;
+  return <img className={`place-photo ${className}`} src={src} alt={alt} loading="lazy" decoding="async"
+    referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
+}

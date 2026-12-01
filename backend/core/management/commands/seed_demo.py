@@ -15,6 +15,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from core import services
+from core.photos import DESTINATION_PHOTOS, photo_for_package
 from core.models import (
     AuditLog,
     Booking,
@@ -153,7 +154,8 @@ class Command(BaseCommand):
         dests = []
         for name, country, region, desc, docs in DESTINATIONS:
             d, _ = Destination.objects.get_or_create(name=name, country=country, defaults={
-                "region": region, "description": desc, "required_documents": docs, "created_by": admin})
+                "region": region, "description": desc, "required_documents": docs, "created_by": admin,
+                "image_url": DESTINATION_PHOTOS.get(name, "")})
             dests.append(d)
         Destination.objects.get_or_create(name="Las Khorey", country="Somalia", defaults={
             "region": "Sanaag", "description": "Seasonal coastal trips; not offered this season.", "status": "inactive", "required_documents": ["passport", "visa"]})
@@ -169,11 +171,13 @@ class Command(BaseCommand):
             p, _ = Package.objects.get_or_create(code=code, defaults={
                 "destination": dests[di], "title": title, "duration_days": days, "base_price": Decimal(price),
                 "category": cat, "cancellation_policy": policies[pol], "summary": summary, "inclusions": incl,
-                "status": "published", "created_by": users["agent"]})
+                "status": "published", "created_by": users["agent"],
+                "image_url": photo_for_package(code, dests[di].name)})
             packages.append(p)
         Package.objects.get_or_create(code="NYC-HUD3", defaults={
             "destination": dests[7], "title": "Hudson Valley Weekend (coming soon)", "duration_days": 3,
-            "base_price": Decimal("890.00"), "category": "Road trip", "cancellation_policy": policies["Standard"], "status": "draft"})
+            "base_price": Decimal("890.00"), "category": "Road trip", "cancellation_policy": policies["Standard"], "status": "draft",
+            "image_url": DESTINATION_PHOTOS["New York City"]})
 
         # Departures: 4 per package across the next ~4 months
         offsets = [10, 24, 45, 80]
