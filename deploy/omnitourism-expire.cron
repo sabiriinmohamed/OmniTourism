@@ -1,0 +1,2 @@
+# /etc/cron.d/omnitourism — expire seat holds and auto-cancel unpaid reservations every 5 minutes
+*/5 * * * * omnitourism cd /var/www/omnitourism/backend && set -a && . ./.env && set +a && ./venv/bin/python manage.py expire_holds >/dev/null 2>&1

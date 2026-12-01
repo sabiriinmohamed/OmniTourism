@@ -1,0 +1,10 @@
+backend/.env
+backend/venv/
+**/__pycache__/
+*.sqlite3
+backend/staticfiles/
+backend/media/
+frontend/node_modules/
+frontend/dist/
+.vscode/
+backend/.seeded

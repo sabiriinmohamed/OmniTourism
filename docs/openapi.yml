@@ -1,0 +1,5713 @@
+openapi: 3.0.3
+info:
+  title: OmniTourism API
+  version: 1.0.0
+  description: 'OmniTeckno OmniTourism — travel packages, itineraries and bookings.
+    Authenticate with POST /api/v1/auth/login/ and send `Authorization: Bearer <access>`.'
+paths:
+  /api/v1/audit-logs/:
+    get:
+      operationId: v1_audit_logs_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+      - in: query
+        name: actor
+        schema:
+          type: integer
+      - in: query
+        name: entity
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/audit-logs/{id}/:
+    get:
+      operationId: v1_audit_logs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this audit log.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLog'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: v1_auth_login_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refresh:
+                  type: string
+      security:
+      - jwtAuth: []
+      responses:
+        '205':
+          description: No response body
+  /api/v1/auth/refresh/:
+    post:
+      operationId: v1_auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: v1_auth_register_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/bookings/:
+    get:
+      operationId: v1_bookings_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: query
+        name: agent
+        schema:
+          type: integer
+      - in: query
+        name: departure
+        schema:
+          type: integer
+      - in: query
+        name: departure__package
+        schema:
+          type: integer
+      - in: query
+        name: departure__start_date__gte
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: departure__start_date__lte
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: is_group
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: payment_status
+        schema:
+          type: string
+          enum:
+          - paid
+          - partially_refunded
+          - refunded
+          - unpaid
+        description: |-
+          * `unpaid` - Unpaid
+          * `paid` - Paid
+          * `refunded` - Refunded
+          * `partially_refunded` - Partially refunded
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - completed
+          - confirmed
+          - reserved
+        description: |-
+          * `reserved` - Reserved – awaiting payment
+          * `confirmed` - Confirmed
+          * `cancelled` - Cancelled
+          * `completed` - Completed
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookingList'
+          description: ''
+    post:
+      operationId: v1_bookings_create
+      description: 'Step 5: reserve a quote -> booking (supports group reservations).'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/:
+    get:
+      operationId: v1_bookings_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+    patch:
+      operationId: v1_bookings_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBookingRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/cancel/:
+    post:
+      operationId: v1_bookings_cancel_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/cancellation-quote/:
+    get:
+      operationId: v1_bookings_cancellation_quote_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/bookings/{id}/complete/:
+    post:
+      operationId: v1_bookings_complete_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/pay/:
+    post:
+      operationId: v1_bookings_pay_create
+      description: 'Step 6: simulated payment; success triggers step 7 (itinerary
+        confirmation).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this booking.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/cancellation-policies/:
+    get:
+      operationId: v1_cancellation_policies_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCancellationPolicyList'
+          description: ''
+    post:
+      operationId: v1_cancellation_policies_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancellationPolicyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancellationPolicyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancellationPolicyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancellationPolicy'
+          description: ''
+  /api/v1/cancellation-policies/{id}/:
+    get:
+      operationId: v1_cancellation_policies_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cancellation policy.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancellationPolicy'
+          description: ''
+    put:
+      operationId: v1_cancellation_policies_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cancellation policy.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancellationPolicyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancellationPolicyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancellationPolicyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancellationPolicy'
+          description: ''
+    patch:
+      operationId: v1_cancellation_policies_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cancellation policy.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCancellationPolicyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCancellationPolicyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCancellationPolicyRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancellationPolicy'
+          description: ''
+    delete:
+      operationId: v1_cancellation_policies_destroy
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cancellation policy.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/departures/:
+    get:
+      operationId: v1_departures_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: package
+        schema:
+          type: integer
+      - in: query
+        name: package__destination
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: start_date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start_date__gte
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start_date__lte
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - closed
+          - open
+        description: |-
+          * `open` - Open
+          * `closed` - Closed
+          * `cancelled` - Cancelled
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDepartureList'
+          description: ''
+    post:
+      operationId: v1_departures_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartureRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DepartureRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DepartureRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Departure'
+          description: ''
+  /api/v1/departures/{id}/:
+    get:
+      operationId: v1_departures_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this departure.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Departure'
+          description: ''
+    put:
+      operationId: v1_departures_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this departure.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartureRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DepartureRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DepartureRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Departure'
+          description: ''
+    patch:
+      operationId: v1_departures_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this departure.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDepartureRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDepartureRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDepartureRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Departure'
+          description: ''
+    delete:
+      operationId: v1_departures_destroy
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this departure.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/departures/{id}/availability/:
+    get:
+      operationId: v1_departures_availability_retrieve
+      description: 'Step 3 (read): live seat availability for a departure.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this departure.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Departure'
+          description: ''
+  /api/v1/departures/{id}/cancel/:
+    post:
+      operationId: v1_departures_cancel_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this departure.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Departure'
+          description: ''
+  /api/v1/departures/{id}/manifest/:
+    get:
+      operationId: v1_departures_manifest_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this departure.
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: package
+        schema:
+          type: integer
+      - in: query
+        name: package__destination
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: start_date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start_date__gte
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start_date__lte
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - closed
+          - open
+        description: |-
+          * `open` - Open
+          * `closed` - Closed
+          * `cancelled` - Cancelled
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookingList'
+          description: ''
+  /api/v1/destinations/:
+    get:
+      operationId: v1_destinations_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: region
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - inactive
+        description: |-
+          * `active` - Active
+          * `inactive` - Inactive
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDestinationList'
+          description: ''
+    post:
+      operationId: v1_destinations_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DestinationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DestinationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Destination'
+          description: ''
+  /api/v1/destinations/{id}/:
+    get:
+      operationId: v1_destinations_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this destination.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Destination'
+          description: ''
+    put:
+      operationId: v1_destinations_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this destination.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DestinationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DestinationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Destination'
+          description: ''
+    patch:
+      operationId: v1_destinations_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this destination.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDestinationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDestinationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDestinationRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Destination'
+          description: ''
+    delete:
+      operationId: v1_destinations_destroy
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this destination.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/documents/:
+    get:
+      operationId: v1_documents_list
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: integer
+      - in: query
+        name: doc_type
+        schema:
+          type: string
+          enum:
+          - id_card
+          - insurance
+          - passport
+          - permit
+          - vaccination
+          - visa
+        description: |-
+          * `passport` - Passport
+          * `visa` - Visa
+          * `insurance` - Travel insurance
+          * `vaccination` - Vaccination certificate
+          * `id_card` - National ID
+          * `permit` - Park / entry permit
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - missing
+          - rejected
+          - submitted
+          - verified
+        description: |-
+          * `missing` - Missing
+          * `submitted` - Submitted
+          * `verified` - Verified
+          * `rejected` - Rejected
+      - in: query
+        name: traveler
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTravelDocumentList'
+          description: ''
+  /api/v1/documents/{id}/:
+    get:
+      operationId: v1_documents_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this travel document.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TravelDocument'
+          description: ''
+    patch:
+      operationId: v1_documents_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this travel document.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTravelDocumentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTravelDocumentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTravelDocumentRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TravelDocument'
+          description: ''
+  /api/v1/documents/{id}/review/:
+    post:
+      operationId: v1_documents_review_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this travel document.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decision:
+                  type: string
+                  enum:
+                  - verified
+                  - rejected
+                notes:
+                  type: string
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TravelDocument'
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: v1_health_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/holds/:
+    get:
+      operationId: v1_holds_list
+      parameters:
+      - in: query
+        name: departure
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - converted
+          - expired
+          - released
+        description: |-
+          * `active` - Active
+          * `converted` - Converted to booking
+          * `released` - Released
+          * `expired` - Expired
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSeatHoldList'
+          description: ''
+    post:
+      operationId: v1_holds_create
+      description: 'Step 3: check seats and place a temporary hold.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeatHoldRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SeatHoldRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SeatHoldRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatHold'
+          description: ''
+  /api/v1/holds/{id}/:
+    get:
+      operationId: v1_holds_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this seat hold.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatHold'
+          description: ''
+  /api/v1/holds/{id}/release/:
+    post:
+      operationId: v1_holds_release_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this seat hold.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatHold'
+          description: ''
+  /api/v1/itineraries/:
+    get:
+      operationId: v1_itineraries_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: package
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - confirmed
+          - draft
+          - published
+        description: |-
+          * `draft` - Draft
+          * `published` - Published
+          * `confirmed` - Confirmed
+          * `cancelled` - Cancelled
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedItineraryList'
+          description: ''
+    post:
+      operationId: v1_itineraries_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItineraryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItineraryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItineraryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Itinerary'
+          description: ''
+  /api/v1/itineraries/{id}/:
+    get:
+      operationId: v1_itineraries_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this itinerary.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Itinerary'
+          description: ''
+    put:
+      operationId: v1_itineraries_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this itinerary.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItineraryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItineraryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItineraryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Itinerary'
+          description: ''
+    patch:
+      operationId: v1_itineraries_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this itinerary.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedItineraryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedItineraryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedItineraryRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Itinerary'
+          description: ''
+    delete:
+      operationId: v1_itineraries_destroy
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this itinerary.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/itinerary-items/:
+    get:
+      operationId: v1_itinerary_items_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: query
+        name: day_number
+        schema:
+          type: integer
+      - in: query
+        name: itinerary
+        schema:
+          type: integer
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - accommodation
+          - activity
+          - flight
+          - meal
+          - transfer
+        description: |-
+          * `activity` - Activity
+          * `transfer` - Transfer
+          * `accommodation` - Accommodation
+          * `meal` - Meal
+          * `flight` - Flight
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: supplier
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedItineraryItemList'
+          description: ''
+    post:
+      operationId: v1_itinerary_items_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItineraryItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItineraryItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItineraryItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItineraryItem'
+          description: ''
+  /api/v1/itinerary-items/{id}/:
+    get:
+      operationId: v1_itinerary_items_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this itinerary item.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItineraryItem'
+          description: ''
+    put:
+      operationId: v1_itinerary_items_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this itinerary item.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItineraryItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItineraryItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItineraryItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItineraryItem'
+          description: ''
+    patch:
+      operationId: v1_itinerary_items_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this itinerary item.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedItineraryItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedItineraryItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedItineraryItemRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItineraryItem'
+          description: ''
+    delete:
+      operationId: v1_itinerary_items_destroy
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this itinerary item.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/:
+    get:
+      operationId: v1_me_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+    patch:
+      operationId: v1_me_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/packages/:
+    get:
+      operationId: v1_packages_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: query
+        name: base_price__gte
+        schema:
+          type: number
+      - in: query
+        name: base_price__lte
+        schema:
+          type: number
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: destination
+        schema:
+          type: integer
+      - in: query
+        name: duration_days__gte
+        schema:
+          type: integer
+      - in: query
+        name: duration_days__lte
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - archived
+          - draft
+          - published
+        description: |-
+          * `draft` - Draft
+          * `published` - Published
+          * `archived` - Archived
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPackageList'
+          description: ''
+    post:
+      operationId: v1_packages_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+          description: ''
+  /api/v1/packages/{id}/:
+    get:
+      operationId: v1_packages_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this package.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageDetail'
+          description: ''
+    put:
+      operationId: v1_packages_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this package.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+          description: ''
+    patch:
+      operationId: v1_packages_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this package.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+          description: ''
+    delete:
+      operationId: v1_packages_destroy
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this package.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/payments/:
+    get:
+      operationId: v1_payments_list
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: integer
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - charge
+          - refund
+        description: |-
+          * `charge` - Charge
+          * `refund` - Refund
+      - in: query
+        name: method
+        schema:
+          type: string
+          enum:
+          - bank_transfer
+          - card
+          - mobile_money
+        description: |-
+          * `card` - Card (simulated)
+          * `mobile_money` - Mobile money (simulated)
+          * `bank_transfer` - Bank transfer (simulated)
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - failed
+          - pending
+          - succeeded
+        description: |-
+          * `pending` - Pending
+          * `succeeded` - Succeeded
+          * `failed` - Failed
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentList'
+          description: ''
+  /api/v1/payments/{id}/:
+    get:
+      operationId: v1_payments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payment.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/quotes/:
+    get:
+      operationId: v1_quotes_list
+      parameters:
+      - in: query
+        name: departure
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: owner
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - accepted
+          - cancelled
+          - expired
+          - issued
+        description: |-
+          * `issued` - Issued
+          * `accepted` - Accepted
+          * `expired` - Expired
+          * `cancelled` - Cancelled
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedQuoteList'
+          description: ''
+    post:
+      operationId: v1_quotes_create
+      description: 'Step 4: price a live seat hold.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuoteCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+          description: ''
+  /api/v1/quotes/{id}/:
+    get:
+      operationId: v1_quotes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this quote.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+          description: ''
+  /api/v1/reports/summary/:
+    get:
+      operationId: v1_reports_summary_retrieve
+      description: |-
+        Dashboard/report data. Travelers see their own figures; suppliers see
+        their assignments; agents/admins see the whole business.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/supplier-assignments/:
+    get:
+      operationId: v1_supplier_assignments_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: query
+        name: departure
+        schema:
+          type: integer
+      - in: query
+        name: departure__start_date__gte
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: departure__start_date__lte
+        schema:
+          type: string
+          format: date
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - confirmed
+          - declined
+          - requested
+        description: |-
+          * `requested` - Requested
+          * `confirmed` - Confirmed
+          * `declined` - Declined
+          * `cancelled` - Cancelled
+      - in: query
+        name: supplier
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSupplierAssignmentList'
+          description: ''
+    post:
+      operationId: v1_supplier_assignments_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierAssignmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierAssignmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierAssignmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierAssignment'
+          description: ''
+  /api/v1/supplier-assignments/{id}/:
+    get:
+      operationId: v1_supplier_assignments_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this supplier assignment.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierAssignment'
+          description: ''
+    patch:
+      operationId: v1_supplier_assignments_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this supplier assignment.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierAssignmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierAssignmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierAssignmentRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierAssignment'
+          description: ''
+  /api/v1/supplier-assignments/{id}/cancel/:
+    post:
+      operationId: v1_supplier_assignments_cancel_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this supplier assignment.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierAssignment'
+          description: ''
+  /api/v1/supplier-assignments/{id}/respond/:
+    post:
+      operationId: v1_supplier_assignments_respond_create
+      description: Supplier confirms or declines an assignment.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this supplier assignment.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decision:
+                  type: string
+                  enum:
+                  - confirmed
+                  - declined
+                notes:
+                  type: string
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierAssignment'
+          description: ''
+  /api/v1/suppliers/:
+    get:
+      operationId: v1_suppliers_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: service_type
+        schema:
+          type: string
+          enum:
+          - activity
+          - airline
+          - guide
+          - hotel
+          - transport
+        description: |-
+          * `hotel` - Hotel
+          * `transport` - Transport
+          * `guide` - Tour guide
+          * `activity` - Activity
+          * `airline` - Airline
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - suspended
+        description: |-
+          * `active` - Active
+          * `suspended` - Suspended
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSupplierList'
+          description: ''
+    post:
+      operationId: v1_suppliers_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/suppliers/{id}/:
+    get:
+      operationId: v1_suppliers_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this supplier.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+    put:
+      operationId: v1_suppliers_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this supplier.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+    patch:
+      operationId: v1_suppliers_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this supplier.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+    delete:
+      operationId: v1_suppliers_destroy
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this supplier.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/travelers/:
+    get:
+      operationId: v1_travelers_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: query
+        name: nationality
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: owner
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTravelerList'
+          description: ''
+    post:
+      operationId: v1_travelers_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TravelerRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TravelerRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TravelerRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Traveler'
+          description: ''
+  /api/v1/travelers/{id}/:
+    get:
+      operationId: v1_travelers_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this traveler.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Traveler'
+          description: ''
+    put:
+      operationId: v1_travelers_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this traveler.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TravelerRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TravelerRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TravelerRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Traveler'
+          description: ''
+    patch:
+      operationId: v1_travelers_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this traveler.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTravelerRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTravelerRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTravelerRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Traveler'
+          description: ''
+    delete:
+      operationId: v1_travelers_destroy
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this traveler.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/users/:
+    get:
+      operationId: v1_users_list
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: role
+        schema:
+          type: string
+          enum:
+          - admin
+          - agent
+          - supplier
+          - traveler
+        description: |-
+          * `traveler` - Traveler
+          * `agent` - Travel Agent
+          * `supplier` - Supplier
+          * `admin` - Admin
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserAdminList'
+          description: ''
+    post:
+      operationId: v1_users_create
+      description: ModelViewSet that writes audit records for create/update/delete.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+  /api/v1/users/{id}/:
+    get:
+      operationId: v1_users_retrieve
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+    put:
+      operationId: v1_users_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserAdminRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+    patch:
+      operationId: v1_users_partial_update
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserAdminRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserAdminRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserAdminRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdmin'
+          description: ''
+    delete:
+      operationId: v1_users_destroy
+      description: ModelViewSet that writes audit records for create/update/delete.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    AssignmentStatusEnum:
+      enum:
+      - requested
+      - confirmed
+      - declined
+      - cancelled
+      type: string
+      description: |-
+        * `requested` - Requested
+        * `confirmed` - Confirmed
+        * `declined` - Declined
+        * `cancelled` - Cancelled
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        actor:
+          type: integer
+          nullable: true
+        actor_username:
+          type: string
+          readOnly: true
+          default: system
+        action:
+          type: string
+          maxLength: 60
+        entity:
+          type: string
+          maxLength: 40
+        entity_id:
+          type: string
+          maxLength: 40
+        summary:
+          type: string
+          maxLength: 255
+        data: {}
+        ip_address:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - actor_username
+      - entity
+      - id
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        owner:
+          type: integer
+          readOnly: true
+        owner_username:
+          type: string
+          readOnly: true
+        agent:
+          type: integer
+          nullable: true
+        agent_username:
+          type: string
+          readOnly: true
+        quote:
+          type: integer
+          readOnly: true
+        quote_reference:
+          type: string
+          readOnly: true
+        departure:
+          type: integer
+          readOnly: true
+        package_id:
+          type: integer
+          readOnly: true
+        package_title:
+          type: string
+          readOnly: true
+        destination_name:
+          type: string
+          readOnly: true
+        start_date:
+          type: string
+          format: date
+          readOnly: true
+        end_date:
+          type: string
+          format: date
+          readOnly: true
+        seats:
+          type: integer
+          readOnly: true
+        is_group:
+          type: boolean
+          readOnly: true
+        group_name:
+          type: string
+          maxLength: 120
+        contact_name:
+          type: string
+          maxLength: 120
+        contact_email:
+          type: string
+          format: email
+          maxLength: 254
+        contact_phone:
+          type: string
+          maxLength: 30
+        special_requests:
+          type: string
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        amount_paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        balance_due:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        payment_due_at:
+          type: string
+          format: date-time
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/BookingStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        payment_status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentStatusEnum'
+          readOnly: true
+        confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cancellation_reason:
+          type: string
+          readOnly: true
+        cancellation_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        refund_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        travelers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TravelerBooking'
+          readOnly: true
+        documents_summary:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        itinerary_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        itinerary_code:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - agent_username
+      - amount_paid
+      - balance_due
+      - cancellation_fee
+      - cancellation_reason
+      - cancelled_at
+      - confirmed_at
+      - contact_email
+      - contact_name
+      - created_at
+      - departure
+      - destination_name
+      - documents_summary
+      - end_date
+      - id
+      - is_group
+      - itinerary_code
+      - itinerary_id
+      - owner
+      - owner_username
+      - package_id
+      - package_title
+      - payment_due_at
+      - payment_status
+      - quote
+      - quote_reference
+      - reference
+      - refund_amount
+      - seats
+      - start_date
+      - status
+      - status_label
+      - total_amount
+      - travelers
+      - updated_at
+    BookingRequest:
+      type: object
+      properties:
+        agent:
+          type: integer
+          nullable: true
+        group_name:
+          type: string
+          maxLength: 120
+        contact_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        contact_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        contact_phone:
+          type: string
+          maxLength: 30
+        special_requests:
+          type: string
+      required:
+      - contact_email
+      - contact_name
+    BookingStatusEnum:
+      enum:
+      - reserved
+      - confirmed
+      - cancelled
+      - completed
+      type: string
+      description: |-
+        * `reserved` - Reserved – awaiting payment
+        * `confirmed` - Confirmed
+        * `cancelled` - Cancelled
+        * `completed` - Completed
+    CancelRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - reason
+    CancellationPolicy:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+        tiers: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - updated_at
+    CancellationPolicyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+        tiers: {}
+      required:
+      - name
+    Departure:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        package:
+          type: integer
+        package_title:
+          type: string
+          readOnly: true
+        package_code:
+          type: string
+          readOnly: true
+        destination_name:
+          type: string
+          readOnly: true
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          readOnly: true
+        capacity:
+          type: integer
+          maximum: 500
+          minimum: 1
+        seats_booked:
+          type: integer
+          readOnly: true
+        held_seats:
+          type: integer
+          readOnly: true
+        available_seats:
+          type: integer
+          readOnly: true
+        availability_label:
+          type: string
+          readOnly: true
+        occupancy_percent:
+          type: integer
+          readOnly: true
+        price_override:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/DepartureStatusEnum'
+        notes:
+          type: string
+          maxLength: 255
+        supplier_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - availability_label
+      - available_seats
+      - capacity
+      - created_at
+      - destination_name
+      - end_date
+      - held_seats
+      - id
+      - occupancy_percent
+      - package
+      - package_code
+      - package_title
+      - seats_booked
+      - start_date
+      - supplier_count
+      - unit_price
+      - updated_at
+    DepartureRequest:
+      type: object
+      properties:
+        package:
+          type: integer
+        start_date:
+          type: string
+          format: date
+        capacity:
+          type: integer
+          maximum: 500
+          minimum: 1
+        price_override:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        status:
+          $ref: '#/components/schemas/DepartureStatusEnum'
+        notes:
+          type: string
+          maxLength: 255
+      required:
+      - capacity
+      - package
+      - start_date
+    DepartureStatusEnum:
+      enum:
+      - open
+      - closed
+      - cancelled
+      type: string
+      description: |-
+        * `open` - Open
+        * `closed` - Closed
+        * `cancelled` - Cancelled
+    Destination:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        country:
+          type: string
+          maxLength: 80
+        region:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        required_documents: {}
+        status:
+          $ref: '#/components/schemas/DestinationStatusEnum'
+        package_count:
+          type: integer
+          readOnly: true
+        published_package_count:
+          type: integer
+          readOnly: true
+        min_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - country
+      - created_at
+      - id
+      - min_price
+      - name
+      - package_count
+      - published_package_count
+      - updated_at
+    DestinationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        country:
+          type: string
+          minLength: 1
+          maxLength: 80
+        region:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        required_documents: {}
+        status:
+          $ref: '#/components/schemas/DestinationStatusEnum'
+      required:
+      - country
+      - name
+    DestinationStatusEnum:
+      enum:
+      - active
+      - inactive
+      type: string
+      description: |-
+        * `active` - Active
+        * `inactive` - Inactive
+    DocTypeEnum:
+      enum:
+      - passport
+      - visa
+      - insurance
+      - vaccination
+      - id_card
+      - permit
+      type: string
+      description: |-
+        * `passport` - Passport
+        * `visa` - Visa
+        * `insurance` - Travel insurance
+        * `vaccination` - Vaccination certificate
+        * `id_card` - National ID
+        * `permit` - Park / entry permit
+    DocumentStatusEnum:
+      enum:
+      - missing
+      - submitted
+      - verified
+      - rejected
+      type: string
+      description: |-
+        * `missing` - Missing
+        * `submitted` - Submitted
+        * `verified` - Verified
+        * `rejected` - Rejected
+    HoldStatusEnum:
+      enum:
+      - active
+      - converted
+      - released
+      - expired
+      type: string
+      description: |-
+        * `active` - Active
+        * `converted` - Converted to booking
+        * `released` - Released
+        * `expired` - Expired
+    Itinerary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        package:
+          type: integer
+        package_title:
+          type: string
+          readOnly: true
+        destination_name:
+          type: string
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+          nullable: true
+        booking_reference:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 160
+        status:
+          $ref: '#/components/schemas/ItineraryStatusEnum'
+        confirmation_code:
+          type: string
+          readOnly: true
+        confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        start_date:
+          type: string
+          nullable: true
+          readOnly: true
+        is_template:
+          type: boolean
+          readOnly: true
+        item_count:
+          type: integer
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItineraryItem'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking
+      - booking_reference
+      - confirmation_code
+      - confirmed_at
+      - created_at
+      - destination_name
+      - id
+      - is_template
+      - item_count
+      - items
+      - package
+      - package_title
+      - start_date
+      - title
+      - updated_at
+    ItineraryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        itinerary:
+          type: integer
+        day_number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/ItineraryItemKindEnum'
+        kind_label:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 160
+        location:
+          type: string
+          maxLength: 160
+        description:
+          type: string
+        supplier:
+          type: integer
+          nullable: true
+        supplier_name:
+          type: string
+          readOnly: true
+      required:
+      - day_number
+      - id
+      - itinerary
+      - kind_label
+      - supplier_name
+      - title
+    ItineraryItemKindEnum:
+      enum:
+      - activity
+      - transfer
+      - accommodation
+      - meal
+      - flight
+      type: string
+      description: |-
+        * `activity` - Activity
+        * `transfer` - Transfer
+        * `accommodation` - Accommodation
+        * `meal` - Meal
+        * `flight` - Flight
+    ItineraryItemRequest:
+      type: object
+      properties:
+        itinerary:
+          type: integer
+        day_number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/ItineraryItemKindEnum'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        location:
+          type: string
+          maxLength: 160
+        description:
+          type: string
+        supplier:
+          type: integer
+          nullable: true
+      required:
+      - day_number
+      - itinerary
+      - title
+    ItineraryRequest:
+      type: object
+      properties:
+        package:
+          type: integer
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        status:
+          $ref: '#/components/schemas/ItineraryStatusEnum'
+      required:
+      - package
+      - title
+    ItineraryStatusEnum:
+      enum:
+      - draft
+      - published
+      - confirmed
+      - cancelled
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `published` - Published
+        * `confirmed` - Confirmed
+        * `cancelled` - Cancelled
+    Me:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 30
+        role:
+          type: string
+          readOnly: true
+        role_label:
+          type: string
+          readOnly: true
+        supplier_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - id
+      - role
+      - role_label
+      - supplier_id
+      - username
+    MethodEnum:
+      enum:
+      - card
+      - mobile_money
+      - bank_transfer
+      type: string
+      description: |-
+        * `card` - Card (simulated)
+        * `mobile_money` - Mobile money (simulated)
+        * `bank_transfer` - Bank transfer (simulated)
+    OutcomeEnum:
+      enum:
+      - success
+      - fail
+      type: string
+      description: |-
+        * `success` - Success
+        * `fail` - Fail
+    Package:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 160
+        summary:
+          type: string
+        inclusions:
+          type: string
+        destination:
+          type: integer
+        destination_name:
+          type: string
+          readOnly: true
+        destination_country:
+          type: string
+          readOnly: true
+        duration_days:
+          type: integer
+          maximum: 60
+          minimum: 1
+        base_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        category:
+          type: string
+          maxLength: 40
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        cancellation_policy:
+          type: integer
+        cancellation_policy_name:
+          type: string
+          readOnly: true
+        cancellation_policy_tiers:
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/PackageStatusEnum'
+        upcoming_departures:
+          type: integer
+          readOnly: true
+        next_departure:
+          type: string
+          nullable: true
+          readOnly: true
+        total_available:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - base_price
+      - cancellation_policy
+      - cancellation_policy_name
+      - cancellation_policy_tiers
+      - code
+      - created_at
+      - destination
+      - destination_country
+      - destination_name
+      - duration_days
+      - id
+      - next_departure
+      - title
+      - total_available
+      - upcoming_departures
+      - updated_at
+    PackageDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 160
+        summary:
+          type: string
+        inclusions:
+          type: string
+        destination:
+          type: integer
+        destination_name:
+          type: string
+          readOnly: true
+        destination_country:
+          type: string
+          readOnly: true
+        duration_days:
+          type: integer
+          maximum: 60
+          minimum: 1
+        base_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        category:
+          type: string
+          maxLength: 40
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        cancellation_policy:
+          type: integer
+        cancellation_policy_name:
+          type: string
+          readOnly: true
+        cancellation_policy_tiers:
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/PackageStatusEnum'
+        upcoming_departures:
+          type: integer
+          readOnly: true
+        next_departure:
+          type: string
+          nullable: true
+          readOnly: true
+        total_available:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        departures:
+          type: array
+          items: {}
+          readOnly: true
+        itinerary:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+      required:
+      - base_price
+      - cancellation_policy
+      - cancellation_policy_name
+      - cancellation_policy_tiers
+      - code
+      - created_at
+      - departures
+      - destination
+      - destination_country
+      - destination_name
+      - duration_days
+      - id
+      - itinerary
+      - next_departure
+      - title
+      - total_available
+      - upcoming_departures
+      - updated_at
+    PackageRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 20
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        summary:
+          type: string
+        inclusions:
+          type: string
+        destination:
+          type: integer
+        duration_days:
+          type: integer
+          maximum: 60
+          minimum: 1
+        base_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        category:
+          type: string
+          maxLength: 40
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        cancellation_policy:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PackageStatusEnum'
+      required:
+      - base_price
+      - cancellation_policy
+      - code
+      - destination
+      - duration_days
+      - title
+    PackageStatusEnum:
+      enum:
+      - draft
+      - published
+      - archived
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `published` - Published
+        * `archived` - Archived
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedBookingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
+    PaginatedCancellationPolicyList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CancellationPolicy'
+    PaginatedDepartureList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Departure'
+    PaginatedDestinationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Destination'
+    PaginatedItineraryItemList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItineraryItem'
+    PaginatedItineraryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Itinerary'
+    PaginatedPackageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Package'
+    PaginatedPaymentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+    PaginatedQuoteList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quote'
+    PaginatedSeatHoldList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeatHold'
+    PaginatedSupplierAssignmentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierAssignment'
+    PaginatedSupplierList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Supplier'
+    PaginatedTravelDocumentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TravelDocument'
+    PaginatedTravelerList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Traveler'
+    PaginatedUserAdminList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserAdmin'
+    PatchedBookingRequest:
+      type: object
+      properties:
+        agent:
+          type: integer
+          nullable: true
+        group_name:
+          type: string
+          maxLength: 120
+        contact_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        contact_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        contact_phone:
+          type: string
+          maxLength: 30
+        special_requests:
+          type: string
+    PatchedCancellationPolicyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+        tiers: {}
+    PatchedDepartureRequest:
+      type: object
+      properties:
+        package:
+          type: integer
+        start_date:
+          type: string
+          format: date
+        capacity:
+          type: integer
+          maximum: 500
+          minimum: 1
+        price_override:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        status:
+          $ref: '#/components/schemas/DepartureStatusEnum'
+        notes:
+          type: string
+          maxLength: 255
+    PatchedDestinationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        country:
+          type: string
+          minLength: 1
+          maxLength: 80
+        region:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        required_documents: {}
+        status:
+          $ref: '#/components/schemas/DestinationStatusEnum'
+    PatchedItineraryItemRequest:
+      type: object
+      properties:
+        itinerary:
+          type: integer
+        day_number:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/ItineraryItemKindEnum'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        location:
+          type: string
+          maxLength: 160
+        description:
+          type: string
+        supplier:
+          type: integer
+          nullable: true
+    PatchedItineraryRequest:
+      type: object
+      properties:
+        package:
+          type: integer
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        status:
+          $ref: '#/components/schemas/ItineraryStatusEnum'
+    PatchedMeRequest:
+      type: object
+      properties:
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 30
+    PatchedPackageRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 20
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        summary:
+          type: string
+        inclusions:
+          type: string
+        destination:
+          type: integer
+        duration_days:
+          type: integer
+          maximum: 60
+          minimum: 1
+        base_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        category:
+          type: string
+          maxLength: 40
+        image_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        cancellation_policy:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PackageStatusEnum'
+    PatchedSupplierAssignmentRequest:
+      type: object
+      properties:
+        departure:
+          type: integer
+        supplier:
+          type: integer
+        service_description:
+          type: string
+          minLength: 1
+          maxLength: 200
+        service_date:
+          type: string
+          format: date
+          nullable: true
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+    PatchedSupplierRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 140
+        service_type:
+          $ref: '#/components/schemas/ServiceTypeEnum'
+        contact_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 30
+        country:
+          type: string
+          maxLength: 80
+        user:
+          type: integer
+          nullable: true
+        status:
+          $ref: '#/components/schemas/SupplierStatusEnum'
+    PatchedTravelDocumentRequest:
+      type: object
+      properties:
+        document_number:
+          type: string
+          maxLength: 60
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+        file:
+          type: string
+          format: binary
+          writeOnly: true
+    PatchedTravelerRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 30
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        nationality:
+          type: string
+          maxLength: 60
+        passport_number:
+          type: string
+          description: Fictional data only
+          maxLength: 30
+        passport_expiry:
+          type: string
+          format: date
+          nullable: true
+        dietary_needs:
+          type: string
+          maxLength: 160
+    PatchedUserAdminRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 30
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        is_active:
+          type: boolean
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+    PayRequest:
+      type: object
+      properties:
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/OutcomeEnum'
+          default: success
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - method
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+        booking_reference:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/PaymentKindEnum'
+          readOnly: true
+        method:
+          allOf:
+          - $ref: '#/components/schemas/MethodEnum'
+          readOnly: true
+        method_label:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentStatusEnum'
+          readOnly: true
+        failure_reason:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - booking
+      - booking_reference
+      - created_at
+      - failure_reason
+      - id
+      - kind
+      - method
+      - method_label
+      - reference
+      - status
+    PaymentKindEnum:
+      enum:
+      - charge
+      - refund
+      type: string
+      description: |-
+        * `charge` - Charge
+        * `refund` - Refund
+    PaymentStatusEnum:
+      enum:
+      - unpaid
+      - paid
+      - refunded
+      - partially_refunded
+      type: string
+      description: |-
+        * `unpaid` - Unpaid
+        * `paid` - Paid
+        * `refunded` - Refunded
+        * `partially_refunded` - Partially refunded
+    Quote:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          readOnly: true
+        owner:
+          type: integer
+          readOnly: true
+        owner_username:
+          type: string
+          readOnly: true
+        departure:
+          type: integer
+          readOnly: true
+        package_id:
+          type: integer
+          readOnly: true
+        package_title:
+          type: string
+          readOnly: true
+        destination_name:
+          type: string
+          readOnly: true
+        start_date:
+          type: string
+          format: date
+          readOnly: true
+        hold:
+          type: integer
+          readOnly: true
+          nullable: true
+        hold_expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        seats:
+          type: integer
+          readOnly: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        valid_until:
+          type: string
+          format: date-time
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/QuoteStatusEnum'
+          readOnly: true
+        notes:
+          type: string
+          readOnly: true
+        booking_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking_id
+      - created_at
+      - departure
+      - destination_name
+      - discount_amount
+      - discount_percent
+      - hold
+      - hold_expires_at
+      - id
+      - notes
+      - owner
+      - owner_username
+      - package_id
+      - package_title
+      - reference
+      - seats
+      - start_date
+      - status
+      - subtotal
+      - tax_amount
+      - total
+      - unit_price
+      - valid_until
+    QuoteCreateRequest:
+      type: object
+      properties:
+        hold:
+          type: integer
+        notes:
+          type: string
+          maxLength: 255
+      required:
+      - hold
+    QuoteStatusEnum:
+      enum:
+      - issued
+      - accepted
+      - expired
+      - cancelled
+      type: string
+      description: |-
+        * `issued` - Issued
+        * `accepted` - Accepted
+        * `expired` - Expired
+        * `cancelled` - Cancelled
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 30
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - email
+      - first_name
+      - last_name
+      - password
+      - username
+    RoleEnum:
+      enum:
+      - traveler
+      - agent
+      - supplier
+      - admin
+      type: string
+      description: |-
+        * `traveler` - Traveler
+        * `agent` - Travel Agent
+        * `supplier` - Supplier
+        * `admin` - Admin
+    SeatHold:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        departure:
+          type: integer
+        departure_detail:
+          allOf:
+          - $ref: '#/components/schemas/Departure'
+          readOnly: true
+        seats:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        seconds_left:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/HoldStatusEnum'
+          readOnly: true
+        is_live:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - departure
+      - departure_detail
+      - expires_at
+      - id
+      - is_live
+      - seats
+      - seconds_left
+      - status
+    SeatHoldRequest:
+      type: object
+      properties:
+        departure:
+          type: integer
+        seats:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+      required:
+      - departure
+      - seats
+    ServiceTypeEnum:
+      enum:
+      - hotel
+      - transport
+      - guide
+      - activity
+      - airline
+      type: string
+      description: |-
+        * `hotel` - Hotel
+        * `transport` - Transport
+        * `guide` - Tour guide
+        * `activity` - Activity
+        * `airline` - Airline
+    Supplier:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 140
+        service_type:
+          $ref: '#/components/schemas/ServiceTypeEnum'
+        service_type_label:
+          type: string
+          readOnly: true
+        contact_email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 30
+        country:
+          type: string
+          maxLength: 80
+        user:
+          type: integer
+          nullable: true
+        username:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/SupplierStatusEnum'
+        active_assignments:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - active_assignments
+      - contact_email
+      - created_at
+      - id
+      - name
+      - service_type
+      - service_type_label
+      - username
+    SupplierAssignment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        departure:
+          type: integer
+        package_title:
+          type: string
+          readOnly: true
+        start_date:
+          type: string
+          format: date
+          readOnly: true
+        seats_booked:
+          type: integer
+          readOnly: true
+        supplier:
+          type: integer
+        supplier_name:
+          type: string
+          readOnly: true
+        supplier_type:
+          type: string
+          readOnly: true
+        service_description:
+          type: string
+          maxLength: 200
+        service_date:
+          type: string
+          format: date
+          nullable: true
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AssignmentStatusEnum'
+          readOnly: true
+        supplier_notes:
+          type: string
+          readOnly: true
+        assigned_by_username:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - assigned_by_username
+      - created_at
+      - departure
+      - id
+      - package_title
+      - seats_booked
+      - service_description
+      - start_date
+      - status
+      - supplier
+      - supplier_name
+      - supplier_notes
+      - supplier_type
+      - updated_at
+    SupplierAssignmentRequest:
+      type: object
+      properties:
+        departure:
+          type: integer
+        supplier:
+          type: integer
+        service_description:
+          type: string
+          minLength: 1
+          maxLength: 200
+        service_date:
+          type: string
+          format: date
+          nullable: true
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - departure
+      - service_description
+      - supplier
+    SupplierRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 140
+        service_type:
+          $ref: '#/components/schemas/ServiceTypeEnum'
+        contact_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 30
+        country:
+          type: string
+          maxLength: 80
+        user:
+          type: integer
+          nullable: true
+        status:
+          $ref: '#/components/schemas/SupplierStatusEnum'
+      required:
+      - contact_email
+      - name
+      - service_type
+    SupplierStatusEnum:
+      enum:
+      - active
+      - suspended
+      type: string
+      description: |-
+        * `active` - Active
+        * `suspended` - Suspended
+    TokenObtainPair:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    TokenObtainPairRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    TravelDocument:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+        booking_reference:
+          type: string
+          readOnly: true
+        traveler:
+          type: integer
+          readOnly: true
+        traveler_name:
+          type: string
+          readOnly: true
+        doc_type:
+          allOf:
+          - $ref: '#/components/schemas/DocTypeEnum'
+          readOnly: true
+        doc_type_label:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DocumentStatusEnum'
+          readOnly: true
+        document_number:
+          type: string
+          maxLength: 60
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+        has_file:
+          type: boolean
+          readOnly: true
+        reviewer_notes:
+          type: string
+          readOnly: true
+        reviewed_by_username:
+          type: string
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking
+      - booking_reference
+      - doc_type
+      - doc_type_label
+      - has_file
+      - id
+      - reviewed_by_username
+      - reviewer_notes
+      - status
+      - traveler
+      - traveler_name
+      - updated_at
+    Traveler:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        owner:
+          type: integer
+          readOnly: true
+        owner_username:
+          type: string
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 80
+        last_name:
+          type: string
+          maxLength: 80
+        full_name:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 30
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        nationality:
+          type: string
+          maxLength: 60
+        passport_number:
+          type: string
+          description: Fictional data only
+          maxLength: 30
+        passport_expiry:
+          type: string
+          format: date
+          nullable: true
+        passport_status:
+          type: string
+          readOnly: true
+        dietary_needs:
+          type: string
+          maxLength: 160
+        booking_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking_count
+      - created_at
+      - email
+      - first_name
+      - full_name
+      - id
+      - last_name
+      - owner
+      - owner_username
+      - passport_status
+      - updated_at
+    TravelerBooking:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        traveler:
+          type: integer
+        traveler_name:
+          type: string
+          readOnly: true
+        traveler_email:
+          type: string
+          readOnly: true
+        is_lead:
+          type: boolean
+      required:
+      - id
+      - traveler
+      - traveler_email
+      - traveler_name
+    TravelerBookingRequest:
+      type: object
+      properties:
+        traveler:
+          type: integer
+        is_lead:
+          type: boolean
+      required:
+      - traveler
+    TravelerRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 30
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        nationality:
+          type: string
+          maxLength: 60
+        passport_number:
+          type: string
+          description: Fictional data only
+          maxLength: 30
+        passport_expiry:
+          type: string
+          format: date
+          nullable: true
+        dietary_needs:
+          type: string
+          maxLength: 160
+      required:
+      - email
+      - first_name
+      - last_name
+    UserAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 30
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        role_label:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - date_joined
+      - id
+      - last_login
+      - role_label
+      - username
+    UserAdminRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 30
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        is_active:
+          type: boolean
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - username
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
